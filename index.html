@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TicketFlow™ Enterprise | MKT-2847</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ede9df;--bg2:#e4e0d4;--bg3:#d8d3c5;
+  --border:#b5b0a0;--border2:#cac6b8;
+  --text:#333028;--muted:#7a7568;
+  --blue:#4a6fa5;--blue2:#6b8cae;--blue3:#d4e0ee;
+  --teal:#00a896;--teal2:#008a7a;
+  --red:#c0392b;--green:#27ae60;
+  --card:#f4f1e8;--hdr:#bfcdd8;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.4}
+
+/* ── TICKER ── */
+.ticker{background:#1c2333;color:#f0a070;font-family:'IBM Plex Mono',monospace;font-size:11.5px;overflow:hidden;padding:5px 0;border-bottom:2px solid #111;white-space:nowrap;user-select:none}
+.ticker-inner{display:inline-block;animation:t-scroll 100s linear infinite}
+.ticker-inner span{padding:0 32px}
+.ticker-inner span::after{content:' ▸ ';color:#ff6b50;padding-left:18px}
+@keyframes t-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── HEADER ── */
+header{background:var(--hdr);border-bottom:3px solid #8fa0b4;padding:9px 18px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.flicker{position:absolute;inset:0;background:rgba(255,255,255,.06);pointer-events:none;animation:flicker 8s ease-in-out infinite}
+@keyframes flicker{0%,87%,100%{opacity:0}88%{opacity:.5}89%{opacity:.1}90%{opacity:.55}91%{opacity:.15}93%{opacity:.35}96%{opacity:.1}}
+.hdr-l h1{font-size:16px;font-weight:600;color:#1a2a3a;letter-spacing:-.3px}
+.hdr-l small{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#5a6a7a}
+.hdr-r{display:flex;align-items:center;gap:10px;color:#5a6a7a;font-family:'IBM Plex Mono',monospace;font-size:11px}
+.spinner{width:18px;height:18px;border:2px solid #8fa0b4;border-top-color:var(--blue);border-radius:50%;animation:spin 2.8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── STATUS BAR ── */
+.sbar{background:#2c3e50;color:#8a9db0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:3px 16px;display:flex;gap:24px}
+.sbar span::before{content:'● ';color:#27ae60}
+
+/* ── PERSISTENT CTA STRIP ── */
+.cta-strip{background:var(--teal);display:flex;align-items:center;justify-content:center;gap:14px;padding:7px 20px;font-size:13px;color:rgba(255,255,255,.9);border-bottom:2px solid var(--teal2);position:relative;z-index:10}
+.cta-strip strong{color:#fff;font-weight:500}
+.cta-strip-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--teal2);border:none;border-radius:3px;padding:5px 14px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;letter-spacing:.1px;white-space:nowrap;animation:strip-pulse 3s ease-in-out infinite;transition:background .15s}
+.cta-strip-btn:hover{background:#e6f7f5}
+@keyframes strip-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}50%{box-shadow:0 0 0 5px rgba(255,255,255,0)}}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:230px 1fr 215px;height:calc(100vh - 111px)}
+.panel{overflow-y:auto;padding:13px}
+.panel-l{background:var(--bg2);border-right:2px solid var(--border)}
+.panel-c{background:var(--bg)}
+.panel-r{background:var(--bg2);border-left:2px solid var(--border)}
+.ptitle{font-size:10px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border2);padding-bottom:7px;margin-bottom:12px}
+
+/* ── CURRENCY ── */
+.hw-box{background:var(--blue);color:#fff;border-radius:3px;padding:10px 12px;margin-bottom:11px;font-family:'IBM Plex Mono',monospace}
+.hw-num{font-size:21px;font-weight:500}
+.hw-lbl{font-size:9px;opacity:.75;letter-spacing:1.5px;text-transform:uppercase}
+.hw-ps{font-size:10px;opacity:.6;margin-top:2px}
+
+/* ── ACTION BUTTONS ── */
+.abtn{display:block;width:100%;background:var(--card);border:1.5px solid var(--border2);border-radius:3px;padding:9px 11px;margin-bottom:7px;cursor:pointer;font-family:inherit;font-size:13px;color:var(--text);text-align:left;transition:background .12s,border-color .12s;position:relative;overflow:hidden}
+.abtn:hover:not(:disabled){background:var(--bg3);border-color:var(--blue2)}
+.abtn:active:not(:disabled){transform:scale(.985)}
+.abtn:disabled{opacity:.4;cursor:not-allowed}
+.abtn .rwd{float:right;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--blue);font-weight:500}
+.abtn .dsc{font-size:11px;color:var(--muted);display:block;margin-top:3px;clear:both}
+.cdbar{position:absolute;bottom:0;left:0;height:2px;background:var(--blue2);border-radius:0 0 3px 3px;transition:width .08s linear}
+
+/* ── ALERTS ── */
+.alert{border-radius:3px;padding:6px 9px;font-size:11px;margin-bottom:8px;display:none}
+.alert.show{display:block}
+.alert-yellow{background:#fff3cd;border:1px solid #ffc107;color:#856404}
+.alert-purple{background:#f3e8ff;border:1px solid #c4b5fd;color:#5b21b6}
+
+/* ── TICKET CARD ── */
+.tcard{background:var(--card);border:1.5px solid var(--border2);border-radius:4px;padding:13px 15px;margin-bottom:11px}
+.tmeta{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
+.tname{font-size:14px;font-weight:600;margin-bottom:5px}
+.pri{display:inline-block;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:2px;letter-spacing:.8px;margin-bottom:9px}
+.tsr{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px}
+.tsr .lbl{color:var(--muted)}
+.sbadge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:600}
+.s-p{background:#fef3c7;color:#92400e}
+.s-r{background:#dbeafe;color:#1e40af}
+.s-s{background:#ede9fe;color:#4c1d95}
+.s-d{background:#fee2e2;color:#991b1b;font-family:'Comic Sans MS',cursive;font-size:10px}
+
+/* ── PROGRESS ── */
+.pwrap{background:var(--bg3);border-radius:3px;height:16px;overflow:hidden;border:1px solid var(--border);position:relative;margin-bottom:5px}
+.pfill{height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .8s ease;position:relative}
+.pfill::after{content:'';position:absolute;top:0;right:0;width:40px;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25))}
+.ppct{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-align:right}
+@keyframes barshake{0%,100%{transform:translateX(0)}10%{transform:translateX(-7px)}20%{transform:translateX(7px)}30%{transform:translateX(-5px)}40%{transform:translateX(5px)}50%{transform:translateX(-4px)}60%{transform:translateX(4px)}70%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+.pwrap.shaking{animation:barshake .9s ease}
+
+/* ── AUTO REPLY ── */
+.areply{background:var(--blue3);border:1px solid var(--blue2);border-radius:3px;padding:10px 12px;margin-bottom:11px;display:none}
+.areply.show{display:block}
+.areply .afrom{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:4px}
+.areply .amsg{font-size:12px;font-style:italic}
+
+/* ── ANALYST ACTIVITY FEED ── */
+.feed-wrap{background:var(--card);border:1.5px solid var(--border2);border-radius:4px;overflow:hidden;margin-bottom:11px}
+.feed-header{background:#2c3e50;color:#e0e8f0;padding:7px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;align-items:center;gap:8px}
+.live-dot{width:7px;height:7px;background:#e74c3c;border-radius:50%;animation:pulse-dot 1.4s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.feed-body{padding:0;max-height:160px;overflow-y:auto}
+.feed-entry{padding:7px 12px;border-bottom:1px solid var(--border2);font-size:12px;color:var(--text);display:flex;gap:10px;align-items:flex-start}
+.feed-entry:last-child{border-bottom:none}
+.feed-entry .ftime{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;margin-top:1px}
+.feed-entry .fmsg{}
+.feed-empty{padding:14px 12px;font-size:11px;color:var(--muted);font-style:italic;text-align:center}
+
+/* ── SECTION LABEL ── */
+.slabel{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border2);padding-bottom:6px;margin:12px 0 10px}
+
+/* ── SHOP ── */
+.shoprow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border2)}
+.shoprow:last-child{border-bottom:none}
+.shopinfo{flex:1}
+.shopname{font-size:12.5px;font-weight:500}
+.shopdesc{font-size:10.5px;color:var(--muted);margin-top:2px}
+.shopbtn{background:var(--blue);color:#fff;border:none;border-radius:3px;padding:5px 9px;font-size:10.5px;font-family:'IBM Plex Mono',monospace;cursor:pointer;white-space:nowrap;transition:background .12s}
+.shopbtn:hover:not(:disabled){background:#3a5a8a}
+.shopbtn:disabled{background:var(--bg3);color:var(--muted);cursor:not-allowed}
+.shopbtn.owned{background:var(--green);cursor:default}
+
+/* ── STATS ── */
+.strow{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border2);font-size:12px;gap:8px}
+.strow:last-child{border-bottom:none}
+.stlbl{color:var(--muted);flex-shrink:0}
+.stval{font-family:'IBM Plex Mono',monospace;font-weight:500;text-align:right;word-break:break-word}
+.stval.zero{color:var(--muted)}
+.stval.none{color:var(--red);font-weight:700}
+.plant-area{text-align:center;font-size:34px;margin:10px 0 3px;line-height:1}
+.plant-lbl{text-align:center;font-size:10px;color:var(--muted);margin-bottom:6px}
+
+/* ── FLOATING TEXT ── */
+.float-txt{position:fixed;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;color:var(--teal);pointer-events:none;z-index:500;transform:translateX(-50%);text-shadow:0 1px 4px rgba(0,168,150,.3);animation:floatup 1.1s ease-out forwards}
+@keyframes floatup{0%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(-52px)}}
+
+/* ── MILESTONE TOAST ── */
+.milestone-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--blue);border-radius:6px;padding:18px 28px;z-index:600;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.25);pointer-events:none;animation:m-in .3s ease forwards}
+@keyframes m-in{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.milestone-toast.out{animation:m-out .35s ease forwards}
+@keyframes m-out{to{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+.mt-tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.mt-msg{font-size:15px;font-weight:500;color:var(--text)}
+
+/* ── OOO NOTIFICATION ── */
+.ooo-notif{position:fixed;bottom:20px;right:20px;width:310px;background:var(--card);border:1.5px solid var(--border2);border-radius:5px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:400;animation:ooo-in .4s cubic-bezier(.22,1,.36,1) forwards;overflow:hidden}
+@keyframes ooo-in{from{transform:translateX(340px);opacity:0}to{transform:translateX(0);opacity:1}}
+.ooo-notif.out{animation:ooo-out .3s ease forwards}
+@keyframes ooo-out{to{transform:translateX(340px);opacity:0}}
+.ooo-hdr{background:#2c3e50;color:#c8d8e8;font-family:'IBM Plex Mono',monospace;font-size:10.5px;padding:7px 12px;display:flex;justify-content:space-between;align-items:center}
+.ooo-close{background:none;border:none;color:#8a9db0;cursor:pointer;font-size:16px;line-height:1;padding:0}
+.ooo-body{padding:12px 14px}
+.ooo-body p{font-size:12px;font-style:italic;color:var(--text);margin-bottom:10px;line-height:1.6}
+.ooo-body p strong{font-style:normal;font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted)}
+.ooo-cta{display:block;background:var(--teal);color:#fff;text-align:center;padding:9px;border-radius:3px;font-size:13px;font-weight:600;text-decoration:none;transition:background .15s}
+.ooo-cta:hover{background:var(--teal2)}
+
+/* ── NOTIFICATION ── */
+.notif{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#333028;color:#fff;padding:8px 16px;border-radius:4px;font-size:12px;max-width:300px;z-index:300;box-shadow:0 4px 16px rgba(0,0,0,.35);animation:nin .25s ease;pointer-events:none;text-align:center}
+@keyframes nin{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── BACKLOG MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fade .5s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border:2px solid var(--border);border-radius:6px;padding:34px 38px;max-width:500px;width:92%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:mdrop .45s ease;max-height:90vh;overflow-y:auto}
+@keyframes mdrop{from{transform:translateY(-22px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal .micon{font-size:44px;display:block;margin-bottom:13px}
+.modal h2{font-size:21px;font-weight:700;margin-bottom:6px}
+.modal .msub{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:16px}
+.mstats{background:var(--bg3);border-radius:4px;padding:13px 16px;text-align:left;font-size:12.5px;line-height:2;margin-bottom:13px}
+.mpain{border-left:3px solid var(--red);padding:10px 14px;text-align:left;font-style:italic;font-size:13px;color:var(--text);background:#fff8f8;border-radius:0 3px 3px 0;margin-bottom:16px}
+hr.mdiv{border:none;border-top:1px solid var(--border2);margin:16px 0}
+.mctalbl{font-size:12px;color:var(--muted);margin-bottom:10px}
+.ctabtn{display:inline-block;background:var(--teal);color:#fff;padding:13px 28px;border-radius:4px;font-size:16px;font-weight:600;text-decoration:none;border:none;cursor:pointer;transition:background .2s;letter-spacing:.2px}
+.ctabtn:hover{background:var(--teal2)}
+.mreset{margin-top:13px;font-size:11px;color:var(--muted)}
+.mreset a{color:var(--muted);cursor:pointer;text-decoration:underline}
+
+/* ── JITTER ── */
+@keyframes jitter{0%,100%{transform:translateX(0) rotate(0deg)}25%{transform:translateX(-2px) rotate(-.4deg)}75%{transform:translateX(2px) rotate(.4deg)}}
+.jittering .abtn:not(:disabled){animation:jitter .35s ease-in-out infinite}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg3)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- TICKER TAPE -->
+<div class="ticker"><div class="ticker-inner" id="tickerInner"></div></div>
+
+<!-- HEADER -->
+<header>
+  <div class="flicker"></div>
+  <div class="hdr-l">
+    <h1>TicketFlow™ Enterprise Ticketing System</h1>
+    <small>v3.7.2 — Marketing Analytics Portal — Read-only access granted</small>
+  </div>
+  <div class="hdr-r">
+    <div class="spinner"></div>
+    <span>Loading dashboard…</span>
+  </div>
+</header>
+
+<!-- STATUS BAR -->
+<div class="sbar">
+  <span>Connected</span>
+  <span>Queue depth: 847 tickets</span>
+  <span>SLA compliance: 12%</span>
+  <span>Analyst availability: Low</span>
+</div>
+
+<!-- PERSISTENT CTA STRIP -->
+<div class="cta-strip">
+  <strong>⏳ This shouldn't take this long.</strong>
+  <a class="cta-strip-btn" href="https://www.syntasa.com/customer-insights-agent" target="_blank">
+    Get your insights in minutes &nbsp;→&nbsp; Try Customer Insights Agent by Syntasa
+  </a>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <!-- LEFT: Actions -->
+  <div class="panel panel-l" id="leftPanel">
+    <div class="ptitle">Your Actions</div>
+
+    <div class="hw-box">
+      <div class="hw-lbl">Hours Wasted</div>
+      <div class="hw-num" id="hwNum">0.0</div>
+      <div class="hw-ps" id="hwPs">+0.10 / sec passive</div>
+    </div>
+
+    <div class="alert alert-yellow" id="jitteryAlert">☕ Too much coffee. Jitter mode: <span id="jitterCount">10</span>s left.</div>
+    <div class="alert alert-purple" id="freezeAlert">📊 Building spreadsheet… <span id="freezeCount">5</span>s left.</div>
+
+    <button class="abtn" id="btnCoffee" onclick="doAction('coffee',this)">
+      ☕ Drink Coffee <span class="rwd">+1 HW</span>
+      <span class="dsc">Fuel the wait. Pour another.</span>
+      <div class="cdbar" id="cdCoffee"></div>
+    </button>
+
+    <button class="abtn" id="btnChaser" onclick="doAction('chaser',this)">
+      📧 Send a Chaser Email <span class="rwd">+3 HW</span>
+      <span class="dsc">They'll get to it soon, probably.</span>
+      <div class="cdbar" id="cdChaser"></div>
+    </button>
+
+    <button class="abtn" id="btnPlant" onclick="doAction('plant',this)">
+      <span id="plantBtnIcon">🌱</span> Water the Desk Plant <span class="rwd">+2 HW</span>
+      <span class="dsc" id="plantBtnDesc">A small act of control.</span>
+      <div class="cdbar" id="cdPlant"></div>
+    </button>
+
+    <button class="abtn" id="btnSigh" onclick="doAction('sigh',this)">
+      😤 Sigh Loudly <span class="rwd">+1 HW</span>
+      <span class="dsc">No measurable effect. Felt good though.</span>
+      <div class="cdbar" id="cdSigh"></div>
+    </button>
+
+    <button class="abtn" id="btnSheet" onclick="doAction('sheet',this)">
+      📊 Build Your Own Spreadsheet <span class="rwd">+8 HW</span>
+      <span class="dsc">You shouldn't have to do this.</span>
+      <div class="cdbar" id="cdSheet"></div>
+    </button>
+  </div>
+
+  <!-- CENTER: Ticket + Feed + Shop -->
+  <div class="panel panel-c">
+
+    <!-- Ticket Progress -->
+    <div class="tcard">
+      <div class="tmeta">
+        <span>MKT-2847 · Opened by S. Bose</span>
+        <span>Submitted: Apr 20, 2026</span>
+      </div>
+      <div class="tname">GA4 funnel analysis by campaign source</div>
+      <div class="pri">● PRIORITY: HIGH</div>
+      <div class="tsr">
+        <span class="lbl">Status:</span>
+        <span class="sbadge s-p" id="ticketBadge">Pending Review</span>
+      </div>
+      <div class="pwrap" id="progressWrap">
+        <div class="pfill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="ppct" id="progressPct">0%</div>
+    </div>
+
+    <!-- Chaser Auto Reply -->
+    <div class="areply" id="autoReply">
+      <div class="afrom">📨 From: analyst@company.com · just now</div>
+      <div class="amsg" id="autoReplyMsg"></div>
+    </div>
+
+    <!-- Analyst Activity Feed -->
+    <div class="feed-wrap">
+      <div class="feed-header">
+        <div class="live-dot"></div>
+        <span>LIVE — What your analyst is currently doing</span>
+      </div>
+      <div class="feed-body" id="feedBody">
+        <div class="feed-empty">Waiting for analyst activity…</div>
+      </div>
+    </div>
+
+    <!-- Upgrades -->
+    <div class="slabel">Upgrades — spend your Hours Wasted</div>
+
+    <div class="shoprow">
+      <div class="shopinfo">
+        <div class="shopname">🖥️ Second Monitor</div>
+        <div class="shopdesc">2× passive Hours Wasted generation. More surfaces to watch nothing happen.</div>
+      </div>
+      <button class="shopbtn" id="shopMonitor" onclick="buyUpgrade('monitor')">20 HW</button>
+    </div>
+
+    <div class="shoprow">
+      <div class="shopinfo">
+        <div class="shopname">🎧 Noise Cancelling Headphones</div>
+        <div class="shopdesc">Auto-sigh every 5 seconds. Passive income from existential despair.</div>
+      </div>
+      <button class="shopbtn" id="shopHeadphones" onclick="buyUpgrade('headphones')">50 HW</button>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Stats -->
+  <div class="panel panel-r">
+    <div class="ptitle">Live Dashboard</div>
+
+    <div class="plant-area" id="plantDisplay">🌱</div>
+    <div class="plant-lbl" id="plantLabel">Desk Plant — Alive</div>
+
+    <div class="strow"><span class="stlbl">📋 Ticket ID</span><span class="stval">MKT-2847</span></div>
+    <div class="strow"><span class="stlbl">📅 Submitted</span><span class="stval">Apr 20, 2026</span></div>
+    <div class="strow"><span class="stlbl">🔄 Status</span><span class="stval" id="statStatus">Pending Review</span></div>
+    <div class="strow"><span class="stlbl">⏱️ Days Waiting</span><span class="stval" id="statDays">9</span></div>
+    <div class="strow"><span class="stlbl">📧 Chasers Sent</span><span class="stval zero" id="statChasers">0</span></div>
+    <div class="strow"><span class="stlbl">☕ Coffees</span><span class="stval zero" id="statCoffees">0</span></div>
+    <div class="strow"><span class="stlbl">😤 Sighs</span><span class="stval zero" id="statSighs">0</span></div>
+    <div class="strow"><span class="stlbl">📊 Spreadsheets</span><span class="stval zero" id="statSheets">0</span></div>
+    <div class="strow"><span class="stlbl">🧠 Insights Received</span><span class="stval none">0</span></div>
+
+    <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border2)">
+      <div class="ptitle" style="margin-bottom:8px">Upgrades</div>
+      <div style="font-size:11px;color:var(--muted);line-height:2.2" id="upgradeStatus">
+        🖥️ Second Monitor — <em>not purchased</em><br>
+        🎧 Headphones — <em>not purchased</em>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- OOO NOTIFICATION (hidden, injected by JS) -->
+
+<!-- BACKLOG MODAL -->
+<div class="overlay" id="backlogModal" style="display:none">
+  <div class="modal">
+    <span class="micon">🗂️</span>
+    <h2>Your ticket has been moved to the backlog.</h2>
+    <div class="msub">Estimated new completion: Q3. Possibly Q4.</div>
+    <div class="mstats" id="modalStats"></div>
+    <div class="mpain">Meanwhile, your competitor just ran 3 campaigns off this exact insight.</div>
+    <hr class="mdiv">
+    <div class="mctalbl">OR — get your answer in 4 minutes. Free.</div>
+    <a class="ctabtn" href="https://www.syntasa.com/customer-insights-agent" target="_blank">→ Try Customer Insights Agent by Syntasa</a>
+    <div class="mreset">Play again and wait longer? <a onclick="resetGame()">Reset</a></div>
+  </div>
+</div>
+
+<script>
+// ─── TICKER ──────────────────────────────────────────────────────────────────
+const TICKS = [
+  "Why did traffic drop in March? (Day 47 — no update)",
+  "Quick question about funnel drop-off (Day 23 — reopened twice)",
+  "It's urgent!!! (Day 61 — analyst on leave)",
+  "Can we add one more dimension? (Day 12 — 'almost done')",
+  "What's our CAC by channel? (Day 31 — analyst changed teams)",
+  "Is the pixel firing? Just yes or no. (Day 8 — escalated)",
+  "Urgent: board deck tomorrow (Day 3 — no response)",
+  "Why did organic drop in Feb? (Day 55 — marked duplicate)",
+  "Quick one — conversion rate by device? (Day 19 — pending data access)",
+  "Attribution model question — simple! (Day 28 — waiting on stakeholder)",
+  "Can you sense-check this number? (Day 14 — looped in 3 more people)",
+  "Revenue by cohort, pls (Day 37 — data warehouse migration paused this)",
+  "Which campaign drove the Q2 spike? (Day 9 — 'scoping the ask')",
+  "MQL to SQL conversion this quarter (Day 52 — original requester left company)",
+  "Just need the bounce rate (Day 6 — ticket moved to icebox)",
+];
+(function(){
+  const el = document.getElementById('tickerInner');
+  el.innerHTML = [...TICKS,...TICKS].map(t=>`<span>${t}</span>`).join('');
+})();
+
+// ─── ANALYST ACTIVITY MESSAGES ───────────────────────────────────────────────
+const ACTIVITIES = [
+  "Analyst is reorganising their Notion dashboard.",
+  "Analyst is in standup. This is their third one today.",
+  "Analyst is on a team offsite. Location undisclosed.",
+  "Analyst renamed your ticket to 'MKT-2847-FINAL-v3'.",
+  "Analyst is watching a LinkedIn Learning course on SQL fundamentals.",
+  "Analyst is triaging the backlog. Your ticket moved from #12 to #17.",
+  "Analyst opened your ticket. Closed it. Marked it 'In Progress'.",
+  "Analyst is updating their personal OKRs for Q3.",
+  "Analyst is debugging a dbt model. Unrelated to your request.",
+  "Analyst is in a 'quick sync' that started 47 minutes ago.",
+  "Analyst is colour-coding their Jira board.",
+  "Analyst posted in #data-team: 'anyone else seeing weird numbers in GA4?'",
+  "Analyst set their Slack status to 🎧 Deep Work.",
+  "Analyst is reviewing another team's dashboard. It looks great.",
+  "Analyst changed status to 'In Progress'. Then 'Open'. Then 'Blocked'.",
+  "Analyst is writing a query. It now has 52 CTEs.",
+  "Analyst is attending a 'data culture' lunch-and-learn.",
+  "Analyst's Looker credentials expired. IT ticket submitted.",
+  "Analyst is reading a blog post about DuckDB.",
+  "Analyst moved your ticket to the Q3 column.",
+  "Analyst declined your calendar invite: 'Quick 15 mins?'",
+  "Analyst is updating the data dictionary. Currently on row 4 of 847.",
+  "Analyst is debugging a pipeline that worked fine last Tuesday.",
+  "Analyst created a sub-ticket. Then another sub-ticket.",
+  "Analyst is on a coffee run. Should be back in 10.",
+  "Analyst is presenting last quarter's numbers to someone more senior.",
+  "Analyst is merging a PR with no relation to marketing data.",
+  "Analyst is shadow-triaging tickets to understand 'the bigger picture'.",
+  "Analyst requested more context on your ticket. Sent no message.",
+  "Analyst is in a 'data strategy alignment' meeting. No agenda shared.",
+];
+
+// ─── AUTO REPLY MESSAGES ─────────────────────────────────────────────────────
+const REPLIES = [
+  "Thanks for your message. I'll get to this soon!",
+  "Looping in my manager.",
+  "Can you clarify what you mean by 'quick'?",
+  "Just picking this back up after the all-hands. Bear with me.",
+  "This is on my radar. Currently finishing a sprint.",
+  "Great timing — I was just about to look at this.",
+  "I've added it to my queue. We're a bit backed up right now.",
+  "Happy to help! Can you send the brief again? I can't find the original.",
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const S = {
+  hw: 0, totalHw: 0,
+  coffees: 0, chasers: 0, waters: 0, sighs: 0, sheets: 0,
+  plantDead: false,
+  jittery: false, jitteryEnd: 0,
+  frozen: false, frozenEnd: 0,
+  tickPct: 0, tickAttempt: 1, tickShook: false, tickShaking: false,
+  daysWaiting: 9, dayAccum: 0,
+  headphonesAccum: 0,
+  feedAccum: 0,
+  oooShown: false,
+  milestone25: false, milestone50: false,
+  upgrades: { monitor: false, headphones: false },
+  gameOver: false,
+  audioStarted: false,
+  autoReplyTimer: null,
+  lastTick: Date.now(),
+};
+
+// ─── COOLDOWNS ───────────────────────────────────────────────────────────────
+const BASE_CD = { coffee: 550, chaser: 1100, plant: 750, sigh: 450, sheet: 2200 };
+const lastClick = { coffee: 0, chaser: 0, plant: 0, sigh: 0, sheet: 0 };
+function getCd(b){ return BASE_CD[b]; }
+function canClick(b){ return !S.frozen && !S.gameOver && (Date.now()-lastClick[b]) >= getCd(b); }
+
+// ─── AUDIO ───────────────────────────────────────────────────────────────────
+let audioCtx=null, holdInterval=null;
+const MELODY=[261.63,293.66,329.63,349.23,392.00,349.23,329.63,293.66,261.63,220.00];
+let mIdx=0;
+function getCtx(){ if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+function playTone(freq,dur,vol,type='sine',delay=0){
+  const ctx=getCtx(),osc=ctx.createOscillator(),g=ctx.createGain();
+  osc.type=type; osc.connect(g); g.connect(ctx.destination);
+  osc.frequency.value=freq;
+  const t=ctx.currentTime+delay;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  osc.start(t); osc.stop(t+dur+.01);
+}
+function startHoldMusic(){
+  if(holdInterval) return;
+  holdInterval=setInterval(()=>{ playTone(MELODY[mIdx%MELODY.length]/2,.38,.022,'sine'); mIdx++; },480);
+}
+function playClick(){ playTone(700,.06,.035,'square'); playTone(400,.06,.015,'sine'); }
+function playSadTrombone(){
+  [[0,380],[.35,320],[.7,275],[1.1,230],[1.6,190]].forEach(([t,f])=>playTone(f,.32,.1,'sawtooth',t));
+}
+function initAudio(){ if(S.audioStarted) return; S.audioStarted=true; getCtx(); startHoldMusic(); }
+
+// ─── NOTIFICATIONS ───────────────────────────────────────────────────────────
+let notifTimer=null;
+function showNotif(msg){
+  document.querySelectorAll('.notif').forEach(e=>e.remove());
+  clearTimeout(notifTimer);
+  const el=document.createElement('div');
+  el.className='notif'; el.textContent=msg; document.body.appendChild(el);
+  notifTimer=setTimeout(()=>el&&el.remove(),3200);
+}
+
+// ─── FLOATING TEXT ───────────────────────────────────────────────────────────
+function floatText(btnEl, text){
+  const rect=btnEl.getBoundingClientRect();
+  const div=document.createElement('div');
+  div.className='float-txt';
+  div.textContent=text;
+  div.style.left=(rect.left+rect.width/2)+'px';
+  div.style.top=(rect.top+8)+'px';
+  document.body.appendChild(div);
+  setTimeout(()=>div.remove(),1200);
+}
+
+// ─── MILESTONE TOAST ─────────────────────────────────────────────────────────
+function showMilestone(msg){
+  const div=document.createElement('div');
+  div.className='milestone-toast';
+  div.innerHTML=`<div class="mt-tag">📋 Ticket Status Update</div><div class="mt-msg">${msg}</div>`;
+  document.body.appendChild(div);
+  setTimeout(()=>{ div.classList.add('out'); setTimeout(()=>div.remove(),400); },4000);
+}
+
+// ─── ANALYST FEED ────────────────────────────────────────────────────────────
+let activityQueue=[...ACTIVITIES].sort(()=>Math.random()-.5);
+let activityIdx=0;
+function addFeedEntry(){
+  const body=document.getElementById('feedBody');
+  const empty=body.querySelector('.feed-empty');
+  if(empty) empty.remove();
+  const msg=activityQueue[activityIdx%activityQueue.length]; activityIdx++;
+  const now=new Date();
+  const time=now.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const row=document.createElement('div');
+  row.className='feed-entry';
+  row.innerHTML=`<span class="ftime">${time}</span><span class="fmsg">${msg}</span>`;
+  body.insertBefore(row,body.firstChild);
+  if(body.children.length>12) body.lastChild.remove();
+}
+
+// ─── OOO NOTIFICATION ────────────────────────────────────────────────────────
+function showOoo(){
+  if(S.oooShown) return;
+  S.oooShown=true;
+  const div=document.createElement('div');
+  div.className='ooo-notif'; div.id='oooNotif';
+  div.innerHTML=`
+    <div class="ooo-hdr">
+      <span>📨 Auto-Reply · data-team@company.com</span>
+      <button class="ooo-close" onclick="closeOoo()">×</button>
+    </div>
+    <div class="ooo-body">
+      <p><strong>Subject: Re: MKT-2847 — any update?</strong><br><br>
+      <em>"Hi — I'm at a team offsite this week with limited access to the queue. For time-sensitive insights, you may want to explore a self-serve option in the meantime.<br><br>I'll pick this back up on my return."</em></p>
+      <a class="ooo-cta" href="https://www.syntasa.com/customer-insights-agent" target="_blank">→ Try Customer Insights Agent by Syntasa</a>
+    </div>`;
+  document.body.appendChild(div);
+}
+function closeOoo(){
+  const el=document.getElementById('oooNotif');
+  if(!el) return;
+  el.classList.add('out');
+  setTimeout(()=>el&&el.remove(),350);
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function doAction(btn, el){
+  if(!canClick(btn)) return;
+  initAudio(); playClick();
+  lastClick[btn]=Date.now();
+  switch(btn){
+    case 'coffee':{
+      const gain=S.jittery?2:1; addHw(gain,el,`+${gain} HW`);
+      S.coffees++;
+      if(S.coffees===10){
+        S.jittery=true; S.jitteryEnd=Date.now()+10000;
+        document.getElementById('leftPanel').classList.add('jittering');
+        showNotif("Too much coffee. You're jittery — clicking faster for 10s!");
+      }
+      break;
+    }
+    case 'chaser':{
+      addHw(3,el,'+3 HW'); S.chasers++;
+      if(S.autoReplyTimer) clearTimeout(S.autoReplyTimer);
+      const reply=REPLIES[Math.floor(Math.random()*REPLIES.length)];
+      S.autoReplyTimer=setTimeout(()=>{
+        document.getElementById('autoReplyMsg').textContent=`"${reply}"`;
+        const r=document.getElementById('autoReply');
+        r.classList.add('show');
+        setTimeout(()=>r.classList.remove('show'),8000);
+      },3000);
+      break;
+    }
+    case 'plant':{
+      if(S.plantDead){ showNotif('Your plant is gone. Its sacrifice was not in vain.'); return; }
+      addHw(2,el,'+2 HW'); S.waters++;
+      if(S.waters>=5){
+        S.plantDead=true;
+        document.getElementById('plantDisplay').textContent='🪦';
+        document.getElementById('plantLabel').textContent='Desk Plant — Deceased';
+        document.getElementById('plantBtnIcon').textContent='🪦';
+        document.getElementById('plantBtnDesc').textContent='Too much love. It happens.';
+        showNotif('Your plant has died. Overwatered. Like your expectations.');
+      }
+      break;
+    }
+    case 'sigh':{
+      addHw(1,el,'+1 HW'); S.sighs++;
+      break;
+    }
+    case 'sheet':{
+      addHw(8,el,'+8 HW'); S.sheets++;
+      S.frozen=true; S.frozenEnd=Date.now()+5000;
+      showNotif('Building spreadsheet… clicking suspended for 5 seconds.');
+      break;
+    }
+  }
+  updateUI();
+}
+
+function addHw(amount, el, label){
+  S.hw+=amount; S.totalHw+=amount;
+  if(el) floatText(el, label);
+}
+
+// ─── UPGRADES ────────────────────────────────────────────────────────────────
+const UPGRADE_COSTS={ monitor:20, headphones:50 };
+function buyUpgrade(id){
+  if(S.upgrades[id]) return;
+  const cost=UPGRADE_COSTS[id];
+  if(S.hw<cost){ showNotif(`Need ${cost} HW to buy this. Keep waiting.`); return; }
+  initAudio(); S.hw-=cost; S.upgrades[id]=true;
+  const msgs={ monitor:'Second Monitor installed. Now you can watch two empty dashboards.', headphones:'Headphones on. The silence is very loud.' };
+  showNotif(msgs[id]);
+  updateUpgradeUI(); updateUI();
+}
+
+// ─── GAME LOOP ───────────────────────────────────────────────────────────────
+// Attempt 1: 60% in ~90s → rate = 60/(900 ticks) = 0.0667%/tick
+// Attempt 2: 90% (12→100%) in ~90s → rate = 90/900 = 0.1%/tick
+const RATE_1=0.067, RATE_2=0.10;
+
+setInterval(gameTick,100);
+let oooTimer=setTimeout(showOoo,30000);
+
+function gameTick(){
+  if(S.gameOver) return;
+  const now=Date.now();
+  const delta=Math.min(now-S.lastTick,300);
+  S.lastTick=now;
+  const secs=delta/1000;
+
+  // Passive HW
+  const rate=S.upgrades.monitor?0.20:0.10;
+  S.hw+=rate*secs; S.totalHw+=rate*secs;
+
+  // Headphones auto-sigh
+  if(S.upgrades.headphones){
+    S.headphonesAccum+=delta;
+    if(S.headphonesAccum>=5000){ S.headphonesAccum=0; S.hw+=1; S.totalHw+=1; }
+  }
+
+  // Jitter timeout
+  if(S.jittery && now>=S.jitteryEnd){
+    S.jittery=false;
+    document.getElementById('leftPanel').classList.remove('jittering');
+  }
+
+  // Freeze timeout
+  if(S.frozen && now>=S.frozenEnd) S.frozen=false;
+
+  // Days waiting (every 10 real seconds)
+  S.dayAccum+=delta;
+  if(S.dayAccum>=10000){ S.dayAccum=0; S.daysWaiting++; }
+
+  // Analyst activity feed (every 20 seconds)
+  S.feedAccum+=delta;
+  if(S.feedAccum>=20000){ S.feedAccum=0; addFeedEntry(); }
+
+  // Ticket progress
+  const rate2=S.tickAttempt===2?RATE_2:RATE_1;
+  const inc=rate2*(delta/100);
+  S.tickPct=Math.min(S.tickPct+inc,100);
+
+  // Milestones (first attempt only)
+  if(S.tickAttempt===1 && !S.milestone25 && S.tickPct>=25){
+    S.milestone25=true;
+    showMilestone("Status changed to: <em>'Being looked at'</em>");
+  }
+  if(S.tickAttempt===1 && !S.milestone50 && S.tickPct>=50){
+    S.milestone50=true;
+    showMilestone("Status changed to: <em>'Probably this sprint'</em>");
+  }
+
+  // At 60% on attempt 1: shake and reset
+  if(S.tickAttempt===1 && S.tickPct>=60 && !S.tickShook && !S.tickShaking){
+    S.tickShaking=true; S.tickShook=true; S.tickPct=60;
+    document.getElementById('progressWrap').classList.add('shaking');
+    playSadTrombone();
+    showNotif('Sprint planning reshuffle. Your ticket has been deprioritised.');
+    setTimeout(()=>{
+      document.getElementById('progressWrap').classList.remove('shaking');
+      S.tickPct=10; S.tickAttempt=2; S.tickShaking=false;
+      addFeedEntry(); // immediately show what analyst is doing instead
+    },1600);
+  }
+
+  // Attempt 2 → 100%: game over
+  if(S.tickAttempt===2 && S.tickPct>=100 && !S.gameOver){
+    S.tickPct=100; S.gameOver=true;
+    showBacklogModal();
+  }
+
+  updateUI();
+}
+
+// ─── STATUS ──────────────────────────────────────────────────────────────────
+function getStatusInfo(pct, attempt){
+  if(attempt===2 && pct>60) return ['Backlog — sprint reshuffle','s-d'];
+  if(pct<25) return ['Pending Review','s-p'];
+  if(pct<50) return ['Being Looked At','s-r'];
+  if(pct<60) return ['With Senior Analyst','s-s'];
+  if(attempt===1 && pct>=60) return ['Deprioritised','s-d'];
+  return ['Pending Review','s-p'];
+}
+
+// ─── UI UPDATE ───────────────────────────────────────────────────────────────
+function updateUI(){
+  document.getElementById('hwNum').textContent=S.hw.toFixed(1);
+  const pr=S.upgrades.monitor?0.20:0.10;
+  const hp=S.upgrades.headphones?' +headphones':' ';
+  document.getElementById('hwPs').textContent=`+${pr.toFixed(2)} / sec passive${hp}`;
+
+  // Alerts
+  const ja=document.getElementById('jitteryAlert'), fa=document.getElementById('freezeAlert');
+  if(S.jittery){ document.getElementById('jitterCount').textContent=Math.max(0,Math.ceil((S.jitteryEnd-Date.now())/1000)); ja.classList.add('show'); }
+  else ja.classList.remove('show');
+  if(S.frozen){ document.getElementById('freezeCount').textContent=Math.max(0,Math.ceil((S.frozenEnd-Date.now())/1000)); fa.classList.add('show'); }
+  else fa.classList.remove('show');
+
+  // Ticket
+  const pct=Math.round(S.tickPct);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressPct').textContent=pct+'%';
+  const [statusText,statusClass]=getStatusInfo(pct,S.tickAttempt);
+  const badge=document.getElementById('ticketBadge');
+  badge.textContent=statusText; badge.className='sbadge '+statusClass;
+
+  // Stats
+  document.getElementById('statStatus').textContent=statusText;
+  document.getElementById('statDays').textContent=S.daysWaiting;
+  const setCnt=(id,val)=>{ const e=document.getElementById(id); e.textContent=val; e.className='stval'+(val===0?' zero':''); };
+  setCnt('statChasers',S.chasers); setCnt('statCoffees',S.coffees);
+  setCnt('statSighs',S.sighs); setCnt('statSheets',S.sheets);
+
+  // Button cooldowns
+  ['coffee','chaser','plant','sigh','sheet'].forEach(b=>{
+    const cap=b.charAt(0).toUpperCase()+b.slice(1);
+    const btn=document.getElementById('btn'+cap);
+    const cd=document.getElementById('cd'+cap);
+    const elapsed=Date.now()-lastClick[b];
+    const full=getCd(b);
+    const ready=canClick(b);
+    btn.disabled=!ready;
+    const pct=elapsed<full && elapsed>0 ? Math.min(100,(elapsed/full)*100) : (ready?0:100);
+    cd.style.width=pct+'%';
+  });
+
+  // Shop
+  const items={monitor:20,headphones:50};
+  const ids={monitor:'shopMonitor',headphones:'shopHeadphones'};
+  Object.entries(items).forEach(([k,cost])=>{
+    const btn=document.getElementById(ids[k]);
+    if(S.upgrades[k]){ btn.textContent='✓ Owned'; btn.className='shopbtn owned'; btn.disabled=true; }
+    else{ btn.textContent=cost+' HW'; btn.disabled=S.hw<cost; }
+  });
+}
+
+function updateUpgradeUI(){
+  document.getElementById('upgradeStatus').innerHTML=
+    `🖥️ Second Monitor — <em>${S.upgrades.monitor?'<strong style="color:var(--green)">✓ Installed</strong>':'not purchased'}</em><br>`+
+    `🎧 Headphones — <em>${S.upgrades.headphones?'<strong style="color:var(--green)">✓ Installed</strong>':'not purchased'}</em>`;
+}
+
+// ─── BACKLOG MODAL ───────────────────────────────────────────────────────────
+function showBacklogModal(){
+  if(holdInterval){ clearInterval(holdInterval); holdInterval=null; }
+  playSadTrombone();
+  const plant=S.plantDead?'🪦 deceased (overwatered)':'🌱 alive (barely)';
+  document.getElementById('modalStats').innerHTML=
+    `You waited <strong>${Math.round(S.totalHw)} Hours Wasted</strong>.<br>`+
+    `You sent <strong>${S.chasers}</strong> chaser email${S.chasers!==1?'s':''}.<br>`+
+    `You consumed <strong>${S.coffees}</strong> coffee${S.coffees!==1?'s':''}.<br>`+
+    `You built <strong>${S.sheets}</strong> unofficial spreadsheet${S.sheets!==1?'s':''}.<br>`+
+    `Your plant is ${plant}.`;
+  document.getElementById('backlogModal').style.display='flex';
+}
+
+// ─── RESET ───────────────────────────────────────────────────────────────────
+function resetGame(){
+  Object.assign(S,{
+    hw:0,totalHw:0,coffees:0,chasers:0,waters:0,sighs:0,sheets:0,
+    plantDead:false,jittery:false,frozen:false,
+    tickPct:0,tickAttempt:1,tickShook:false,tickShaking:false,
+    daysWaiting:9,dayAccum:0,headphonesAccum:0,feedAccum:0,
+    oooShown:false,milestone25:false,milestone50:false,
+    upgrades:{monitor:false,headphones:false},
+    gameOver:false,lastTick:Date.now()
+  });
+  Object.keys(lastClick).forEach(k=>lastClick[k]=0);
+  document.getElementById('backlogModal').style.display='none';
+  document.getElementById('leftPanel').classList.remove('jittering');
+  document.getElementById('plantDisplay').textContent='🌱';
+  document.getElementById('plantLabel').textContent='Desk Plant — Alive';
+  document.getElementById('plantBtnIcon').textContent='🌱';
+  document.getElementById('plantBtnDesc').textContent='A small act of control.';
+  document.getElementById('autoReply').classList.remove('show');
+  document.getElementById('feedBody').innerHTML='<div class="feed-empty">Waiting for analyst activity…</div>';
+  document.querySelectorAll('.ooo-notif,.milestone-toast,.notif').forEach(e=>e.remove());
+  if(holdInterval){ clearInterval(holdInterval); holdInterval=null; }
+  if(S.audioStarted) startHoldMusic();
+  clearTimeout(oooTimer);
+  oooTimer=setTimeout(showOoo,30000);
+  updateUpgradeUI(); updateUI();
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+updateUI(); updateUpgradeUI();
+</script>
+</body>
+</html>
